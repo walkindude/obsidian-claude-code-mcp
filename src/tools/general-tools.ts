@@ -24,7 +24,7 @@ export const GENERAL_TOOL_DEFINITIONS: ToolDefinition[] = [
 			properties: {
 				pattern: {
 					type: "string",
-					description: "Optional pattern to filter files",
+					description: "Optional JavaScript regex (RegExp) pattern matched against full file paths",
 				},
 			},
 		},
