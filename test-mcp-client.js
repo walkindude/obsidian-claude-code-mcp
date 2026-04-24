@@ -155,6 +155,19 @@ class McpTester {
 					params: {},
 				},
 			},
+			{
+				name: "View tail (last 5 lines of README.md)",
+				endpoint: "/messages",
+				request: {
+					jsonrpc: "2.0",
+					id: this.nextId(),
+					method: "tools/call",
+					params: {
+						name: "view",
+						arguments: { path: "README.md", view_range: [-5, -1] },
+					},
+				},
+			},
 		];
 
 		// Test new streamable HTTP endpoint

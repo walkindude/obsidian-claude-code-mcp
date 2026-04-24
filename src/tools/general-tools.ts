@@ -45,7 +45,7 @@ export const GENERAL_TOOL_DEFINITIONS: ToolDefinition[] = [
 				view_range: {
 					type: "array",
 					description:
-						"Optional array of two integers [start_line, end_line] to view specific lines (1-indexed, -1 for end means read to end of file)",
+						"Optional array of two integers to view specific lines. [start, end] is 1-indexed; pass -1 for end to mean end-of-file. Pass [-N, -1] (negative N, end -1) to view the last N lines of the file (line numbers preserved).",
 					items: {
 						type: "integer",
 					},
@@ -279,11 +279,30 @@ export class GeneralTools {
 							) {
 								const [startLine, endLine] = view_range;
 								const lines = content.split("\n");
-								const start = Math.max(0, startLine - 1); // Convert to 0-indexed
-								const end =
-									endLine === -1
-										? lines.length
-										: Math.min(lines.length, endLine);
+								let start: number;
+								let end: number;
+
+								if (startLine < 0 && endLine === -1) {
+									// Tail mode: [-N, -1] means last N lines (line numbers preserved)
+									const n = Math.abs(startLine);
+									start = Math.max(0, lines.length - n);
+									end = lines.length;
+								} else if (startLine > 0 && (endLine > 0 || endLine === -1)) {
+									// Forward range: [start, end] 1-indexed; -1 end means EOF
+									start = Math.max(0, startLine - 1);
+									end =
+										endLine === -1
+											? lines.length
+											: Math.min(lines.length, endLine);
+								} else {
+									return reply({
+										error: {
+											code: -32602,
+											message:
+												"invalid view_range — use [start, end] (positive 1-indexed, end can be -1 for EOF) or [-N, -1] for the last N lines",
+										},
+									});
+								}
 
 								displayContent = lines
 									.slice(start, end)
